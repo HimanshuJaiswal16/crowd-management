@@ -56,12 +56,24 @@
     gap: 6px;
     font-weight: 500;
     font-size: 18px;
-    background: radial-gradient(130.14% 50% at 50% 50%, #0A5D5C 0%, #282829 100%);
+    background: linear-gradient(156deg, #282829 5%, #0A5D5D 100%);
     padding-block: 22px;
     color: #ffffff;
+    position: relative;
 
     img {
         max-width: 28px;
+    }
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background: url(/images/login/login-form-background.png);
+        background-repeat: no-repeat;
+        background-position: 86px;
+        background-size: 67%;
     }
 }
 

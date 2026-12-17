@@ -1,17 +1,18 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Store } from '@ngxs/store';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
-import { EMPTY, switchMap, timer } from 'rxjs';
+import { catchError, EMPTY, switchMap, tap, timer } from 'rxjs';
 import { SiteState } from '../../store/state/site.state';
 import { AnalyticsState } from '../../store/state/analytics.state';
 import { LoadEntryExit } from '../../store/actions/analytics.action';
 import { siteDayRange, time12Label } from '../../utils/timezone.util';
 import { LIVE_DATA_CONFIG } from '../../config/live-data.config';
+import { Skeleton } from 'primeng/skeleton';
 
 @Component({
   selector: 'app-crowd-entries',
-  imports: [TableModule],
+  imports: [TableModule, Skeleton],
   templateUrl: './crowd-entries.component.html',
   styleUrl: './crowd-entries.component.scss'
 })
@@ -20,6 +21,9 @@ export class CrowdEntriesComponent {
 
   selectedSite = this.store.selectSignal(SiteState.selectedSite);
   entryExit = this.store.selectSignal(AnalyticsState.entryExit);
+  isLoading = signal<boolean>(true);
+  loadedRequest = signal<string | null>(null);
+
 
   customers = computed<any[]>(() => (this.entryExit() as any)?.records ?? []);
   totalRecords = computed<number>(() => (this.entryExit() as any)?.totalRecords ?? 0);
@@ -36,11 +40,20 @@ export class CrowdEntriesComponent {
   constructor() {
     toObservable(this.request).pipe(
       switchMap(({ site, first, rows }) => {
-        if (!site) return EMPTY;
+        if (!site) {
+          this.isLoading.set(false);
+          return EMPTY;
+        }
+
+        const requestKey = `${site.siteId}-${first}-${rows}`;
+
+        this.isLoading.set(true);
 
         return timer(0, LIVE_DATA_CONFIG.entriesRefreshMs).pipe(
           switchMap(() => {
-            const timeZone = (site as any).timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+            const timeZone = site.timezone ??
+              Intl.DateTimeFormat().resolvedOptions().timeZone;
+
             const { from, to } = siteDayRange(timeZone);
 
             return this.store.dispatch(new LoadEntryExit({
@@ -50,6 +63,15 @@ export class CrowdEntriesComponent {
               pageSize: rows,
               pageNumber: first / rows + 1
             }));
+          }),
+          tap(() => {
+            this.loadedRequest.set(requestKey);
+            this.isLoading.set(false);
+          }),
+          catchError(err => {
+            console.error('Entry exit API error:', err);
+            this.isLoading.set(false);
+            return EMPTY;
           })
         );
       }),

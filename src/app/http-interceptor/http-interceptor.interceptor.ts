@@ -17,7 +17,7 @@ export const httpInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401 || error.status === 403) {
-        localStorage.removeItem('token');
+        localStorage.clear();
         router.navigate(['/login'], { replaceUrl: true });
       }
       return throwError(() => error); 

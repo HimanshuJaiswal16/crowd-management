@@ -2,6 +2,8 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { NgTemplateOutlet } from '@angular/common';
 import { Store } from '@ngxs/store';
 import { ChartModule } from 'primeng/chart';
+import { Skeleton } from 'primeng/skeleton';
+import { defaultIfEmpty, forkJoin } from 'rxjs';
 import { SiteState } from '../../store/state/site.state';
 import { AnalyticsState } from '../../store/state/analytics.state';
 import { LoadDemographics, LoadDwell, LoadEntryExit, LoadFootfall, LoadOccupancy } from '../../store/actions/analytics.action';
@@ -15,7 +17,7 @@ function timeWindow<T extends { utc: number }>(
   buckets: T[], now: number, timeZone: string | undefined, hasData: (b: T) => boolean, futureHours = 0
 ) {
   const past = buckets.filter(b => b.utc <= now);
-
+  // the running hour can come back as 0 before it is aggregated
   while (past.length && !hasData(past[past.length - 1])) past.pop();
 
   const visible = past.slice(-11);
@@ -64,7 +66,7 @@ const liveLinePlugin = {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [NgTemplateOutlet, ChartModule],
+  imports: [NgTemplateOutlet, ChartModule, Skeleton],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
@@ -80,13 +82,22 @@ export class DashboardComponent {
   /** Ticks every minute so the charts move and the data is fetched again. */
   now = signal(Date.now());
 
+
+  private loadedSiteId = signal<string | null>(null);
+
+  /** True on first load and after a site change, not during the minute refresh. */
+  isLoading = computed(() => {
+    const site = this.selectedSite();
+    return !site || this.loadedSiteId() !== site.siteId;
+  });
+
   private timeZone = computed<string | undefined>(() =>
     (this.selectedSite() as any)?.timezone ?? this.occupancy()?.timezone
   );
 
   liveOccupancyResult = computed(() => {
     const buckets: OCCUPANCYBUCKET[] = this.occupancy()?.buckets ?? [];
-    
+    // latest hour that has started and has data
     const current = [...buckets].reverse().find(b => b.utc <= this.now() && b.avg > 0);
     const previous = current && buckets.find(b => b.utc === current.utc - 24 * HOUR);
 
@@ -111,7 +122,7 @@ export class DashboardComponent {
     const timer = setInterval(() => this.now.set(Date.now()), 60_000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
 
-    effect(() => {
+    effect(onCleanup => {
       const site = this.selectedSite();
       const now = this.now();
       if (!site) return;
@@ -121,10 +132,19 @@ export class DashboardComponent {
       const yesterday = siteDayRange(timeZone, today.from - 1);
       const todayParams = { siteId: site.siteId, fromUtc: today.from, toUtc: today.to };
 
-      this.store.dispatch(new LoadFootfall(todayParams));
-      this.store.dispatch(new LoadOccupancy({ siteId: site.siteId, fromUtc: yesterday.from, toUtc: today.to }));
-      this.store.dispatch(new LoadDwell(todayParams));
-      this.store.dispatch(new LoadDemographics(todayParams));
+      const actions = [
+        new LoadFootfall(todayParams),
+        new LoadOccupancy({ siteId: site.siteId, fromUtc: yesterday.from, toUtc: today.to }),
+        new LoadDwell(todayParams),
+        new LoadDemographics(todayParams)
+      ];
+
+      // defaultIfEmpty: a failed request must not end the wait for the other three
+      const request = forkJoin(
+        actions.map(action => this.store.dispatch(action).pipe(defaultIfEmpty(null)))
+      ).subscribe({ complete: () => this.loadedSiteId.set(site.siteId) });
+
+      onCleanup(() => request.unsubscribe());
     });
   }
 
@@ -154,34 +174,99 @@ export class DashboardComponent {
 
   demographicsAnalysis = computed(() => {
     const buckets: DEMOGRAPHICSBUCKET[] = this.demographics()?.buckets ?? [];
-    const { visible, labels } = timeWindow(buckets, this.now(), this.timeZone(), b => b.male + b.female > 0);
-    const line = { fill: true, tension: 0.4, borderColor: '#2A7F7D99' };
+    const { visible, labels } = timeWindow(
+      buckets, this.now(), this.timeZone(), b => b.male + b.female > 0
+    );
+
+    const maleColor = '#2A7F7D99';
+    const femaleColor = '#47B2B066';
 
     return {
       labels,
       datasets: [
-        { ...line, label: 'Male', data: visible.map(b => b.male), backgroundColor: 'rgba(13, 148, 136, 0.2)' },
-        { ...line, label: 'Female', data: visible.map(b => b.female), backgroundColor: '#47B2B080' }
+        {
+          label: 'Male',
+          data: visible.map(b => b.male),
+          fill: true,
+          tension: 0.4,
+          borderColor: maleColor,
+          borderWidth: 2,
+          backgroundColor: (context: any) =>
+            this.createAreaGradient(context, 'male')
+        },
+        {
+          label: 'Female',
+          data: visible.map(b => b.female),
+          fill: true,
+          tension: 0.4,
+          borderColor: femaleColor,
+          borderWidth: 2,
+          backgroundColor: (context: any) =>
+            this.createAreaGradient(context, 'female')
+        }
       ]
     };
   });
 
   chartOfDemographicsDetails = computed(() => {
-    const buckets: DEMOGRAPHICSBUCKET[] = this.demographics()?.buckets ?? [];
-    const bucket = [...buckets].reverse().find(b => b.utc <= this.now() && b.male + b.female > 0);
+    const gender = this.genderDistribution();
 
     return {
       labels: ['Male', 'Female'],
-      datasets: [{ data: [bucket?.male ?? 0, bucket?.female ?? 0], backgroundColor: ['#0d9488', '#f472b6'] }]
+      datasets: [
+        {
+          data: [gender.male, gender.female],
+          backgroundColor: [
+            '#2A7F7D99',
+            '#47B2B066'
+          ],
+          borderRadius: 8,
+          spacing: 3,
+          borderWidth: 0,
+          hoverOffset: 4
+        }
+      ]
     };
   });
 
   genderSplit = computed(() => {
-    const [male, female] = this.chartOfDemographicsDetails().datasets[0].data;
-    const total = male + female;
-    const malePct = total ? Math.round((male / total) * 100) : 0;
-    return { male: malePct, female: total ? 100 - malePct : 0 };
+    const gender = this.genderDistribution();
+
+    return {
+      male: gender.malePercentage,
+      female: gender.femalePercentage
+    };
   });
+
+  genderDistribution = computed(() => {
+    const buckets: DEMOGRAPHICSBUCKET[] =
+      this.demographics()?.buckets ?? [];
+
+    const bucket = [...buckets]
+      .filter(b => b.utc <= this.now())
+      .reverse()
+      .find(b => b.male + b.female > 0);
+
+    const male = bucket?.male ?? 0;
+    const female = bucket?.female ?? 0;
+    const total = male + female;
+
+    const malePercentage = total
+      ? Math.round((male / total) * 100)
+      : 0;
+
+    const femalePercentage = total
+      ? 100 - malePercentage
+      : 0;
+
+    return {
+      male,
+      female,
+      total,
+      malePercentage,
+      femalePercentage
+    };
+  })
 
   overallOccupancyDetails = computed(() => {
     const buckets: OCCUPANCYBUCKET[] = this.occupancy()?.buckets ?? [];
@@ -199,4 +284,28 @@ export class DashboardComponent {
       }]
     };
   });
+
+  createAreaGradient(context: any, type: 'male' | 'female') {
+    const chart = context.chart;
+    const { ctx, chartArea } = chart;
+
+    if (!chartArea) return 'transparent';
+
+    const gradient = ctx.createLinearGradient(
+      0,
+      chartArea.top,
+      0,
+      chartArea.bottom
+    );
+
+    if (type === 'male') {
+      gradient.addColorStop(0, 'rgba(42, 127, 125, 0.18)');
+      gradient.addColorStop(1, 'rgba(42, 127, 125, 0.01)');
+    } else {
+      gradient.addColorStop(0, 'rgba(71, 178, 176, 0.14)');
+      gradient.addColorStop(1, 'rgba(71, 178, 176, 0.01)');
+    }
+
+    return gradient;
+  }
 }

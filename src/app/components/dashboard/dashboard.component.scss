@@ -1,3 +1,30 @@
+
+$male-legend-color: #2A7F7D99;
+$female-legend-color: #47B2B066;
+
 .analytics-card {
     padding: 12px 18px;
+}
+
+.legend {
+    display: inline-block;
+    height: 10px;
+    width: 10px;
+    border-radius: 50%;
+}
+
+.male-legend {
+    background-color: $male-legend-color;
+}
+
+.donut-male-legend {
+    color: $male-legend-color;
+}
+
+.female-legend {
+    background-color: $female-legend-color;
+}
+
+.donut-female-legend {
+    color: $female-legend-color;
 }

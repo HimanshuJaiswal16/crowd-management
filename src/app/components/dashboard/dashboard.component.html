@@ -3,20 +3,29 @@
         <h6 class="text-sm font-semibold">Occupancy</h6>
 
         <div class="flex flex-col lg:flex-row gap-3">
+
             <div
-                class="flex flex-1 flex-col sm:flex-row rounded-lg border border-gray-200 bg-white divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
+                class="flex flex-1 flex-col sm:flex-row rounded-lg border border-gray-200 
+                bg-white divide-y sm:divide-y-0 sm:divide-x divide-gray-200 py-3">
                 @for (stat of stats().slice(0, 2); track stat.label) {
                 <div class="flex-1 min-w-0">
                     <ng-container *ngTemplateOutlet="statTpl; context: { $implicit: stat }" />
                 </div>
                 }
             </div>
-            <div class="w-full lg:w-1/3 rounded-lg border border-gray-200 bg-white">
+            <div class="w-full lg:w-1/3 rounded-lg border border-gray-200 bg-white py-3">
                 <ng-container *ngTemplateOutlet="statTpl; context: { $implicit: stats()[2] }" />
             </div>
+
         </div>
 
         <div class="min-w-0 rounded-lg border border-gray-200 bg-white p-3">
+            @if (isLoading()) {
+            <div class="rounded-lg border border-gray-200 bg-white p-3">
+                <p-skeleton width="100%" height="15rem" />
+            </div>
+
+            }@else {
             <div class="flex justify-between text-xs mb-2">
                 <p class="font-semibold">Overall Occupancy</p>
                 <span class="text-gray-500"><span class="text-[#7fb1b1]">●</span> Occupancy</span>
@@ -25,6 +34,8 @@
                 <p-chart class="block h-full w-full" type="line" height="100%" [data]="overallOccupancyDetails()"
                     [options]="occupancyOptions" [plugins]="occupancyPlugins" />
             </div>
+            }
+
         </div>
     </section>
 
@@ -33,6 +44,13 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-3">
             <div class="min-w-0 rounded-lg border border-gray-200 bg-white p-3">
+                @if (isLoading()) {
+                <div class="flex flex-col items-center gap-3 rounded-lg border border-gray-200 bg-white p-3">
+                    <p-skeleton shape="circle" size="9rem" />
+                    <p-skeleton width="60%" height="0.75rem" />
+                    <p-skeleton width="60%" height="0.75rem" />
+                </div>
+                }@else {
                 <p class="text-xs font-semibold">Chart of Demographics</p>
 
                 <div class="relative mx-auto my-5 size-36">
@@ -45,32 +63,49 @@
                 </div>
 
                 <p class="flex items-center gap-1 text-xs">
-                    <span class="material-symbols-outlined text-[#0d9488]">man</span><b>{{ genderSplit().male }}%</b> Males
+                    <span class="material-symbols-outlined donut-male-legend">man</span><b>{{ genderSplit().male }}%</b>
+                    Males
                 </p>
                 <p class="flex items-center gap-1 text-xs">
-                    <span class="material-symbols-outlined text-[#f472b6]">woman</span><b>{{ genderSplit().female }}%</b> Females
+                    <span class="material-symbols-outlined donut-female-legend">woman</span><b>{{ genderSplit().female
+                        }}%</b> Females
                 </p>
+                }
+
             </div>
 
             <div class="lg:col-span-3 min-w-0 rounded-lg border border-gray-200 bg-white p-3">
+                @if (isLoading()) {
+                <p-skeleton width="100%" height="16rem" />
+                }@else {
                 <div class="flex justify-between text-xs mb-2">
-                    <p class="font-semibold">Demographics Analysis</p>
-                    <span class="text-gray-500">
-                        <span class="text-[#7fb1b1]">●</span> Male
-                        <span class="ml-2 text-[#b7dfe0]">●</span> Female
+                    <p class="text-sm font-medium">Demographics Analysis</p>
+                    <span class="text-gray-500 text-sm font-medium">
+                        <span class="male-legend legend "></span> Male
+                        <span class="ml-2 female-legend legend"></span> Female
                     </span>
                 </div>
                 <div class="relative h-60 sm:h-64 w-full min-w-0">
                     <p-chart class="block h-full w-full" type="line" height="100%" [data]="demographicsAnalysis()"
                         [options]="chartOptions" />
                 </div>
+                }
+
             </div>
         </div>
     </section>
 </div>
 
 <ng-template #statTpl let-stat>
-    <div class="p-3">
+    @if (isLoading()) {
+    <div class="p-3 gap-2 flex flex-col">
+        <p-skeleton width="50%" height="0.75rem" />
+        <p-skeleton width="35%" height="1.5rem" />
+        <p-skeleton width="10%" height="0.75rem" />
+        <p-skeleton width="65%" height="0.75rem" />
+    </div>
+    }@else {
+    <div class="px-5">
         <p class="text-xs font-semibold">{{ stat.label }}</p>
         <h5 class="text-lg font-semibold my-1">{{ stat.value }}</h5>
         <span class="material-symbols-outlined !text-lg" [class]="stat.up ? 'text-emerald-600' : 'text-red-600'">
@@ -78,4 +113,6 @@
         </span>
         <p class="text-[11px] text-gray-500">{{ stat.note }}</p>
     </div>
+    }
+
 </ng-template>

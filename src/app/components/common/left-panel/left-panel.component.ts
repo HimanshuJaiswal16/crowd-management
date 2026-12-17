@@ -17,6 +17,7 @@ export class LeftPanelComponent {
   );
 
   onLogOut() {
-    
+    localStorage.clear();
+    this.router.navigate(['/login'], {replaceUrl: true})
   }
 }
