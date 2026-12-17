@@ -15,7 +15,6 @@ import {
 import { siteDayRange } from '../../utils/timezone.util';
 import { OverviewService } from '../../services/overview-dashboard/overview.service';
 
-const TICK_MS = 15 * 60_000;
 const REFRESH_MS = 15 * 60_000;
 
 @Component({
@@ -48,8 +47,6 @@ export class DashboardComponent {
   });
 
   constructor() {
-    const tick = setInterval(() => this.overview.now.set(Date.now()), TICK_MS);
-    this.destroyRef.onDestroy(() => clearInterval(tick));
 
     effect(() => {
       this.overview.now();

@@ -1,59 +1,71 @@
-# CrowdManagement
+# Crowd Solutions
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.27.
+A web dashboard for monitoring site crowd activity, including footfall, occupancy, dwell time, demographics, entry and exit records, and notifications.
 
-## Development server
+## Tech Stack
 
-To start a local development server, run:
+- Angular (standalone components and signals)
+- NGXS for state management
+- RxJS
+- PrimeNG (UI components and charts)
+
+## Prerequisites
+
+- Node.js (a version supported by the project's Angular version)
+- npm
+- Access to the backend API and valid login credentials
+
+## Local Setup
+
+1. Clone the repository and open the project folder.
+
+   ```bash
+   git clone <repository-url>
+   cd <project-folder>
+   ```
+
+2. Install the dependencies.
+
+   ```bash
+   npm install
+   ```
+
+3. Set the backend API URL in `src/environments/environment.ts`. Keep any other properties already in the file.
+
+   ```ts
+   export const environment = {
+     apiUrl: '<backend-api-url>'
+   };
+   ```
+
+4. Start the development server.
+
+   ```bash
+   npm start
+   ```
+
+5. Open `http://localhost:4200` in your browser and log in.
+
+## Production Build
 
 ```bash
-ng serve
+npm run build
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Data Refresh
 
-## Code scaffolding
+| Screen | Refresh interval | Notes |
+| --- | --- | --- |
+| Notifications | Every 30 seconds | Fetches recent entry and exit activity |
+| Crowd Entries | Every 30 seconds | Fetches the current page of entry records |
+| Dashboard | Every 15 minutes | The API response provides hourly averages |
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+The notification and Crowd Entries intervals are set in `LIVE_DATA_CONFIG` (`live-data.config.ts`) through `notificationsRefreshMs` and `entriesRefreshMs`. The dashboard interval is set by `REFRESH_MS` in the dashboard component.
 
-```bash
-ng generate component component-name
-```
+## Real-Time Updates (Socket.IO)
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+The requirement specifies Socket.IO for alert and live occupancy events. This is **not currently implemented**, because a working Socket.IO endpoint was not available: connection attempts with the provided URL were closed before updates could be received.
 
-```bash
-ng generate --help
-```
+As an interim solution, the application polls the REST API using the RxJS `timer` operator, at the intervals listed above. As a result, updates may be delayed by up to one refresh interval.
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Once a working endpoint and the event payload details are available, polling can be replaced with Socket.IO event listeners.

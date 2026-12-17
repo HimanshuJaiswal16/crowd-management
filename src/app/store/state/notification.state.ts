@@ -5,12 +5,15 @@ import { AnalyticsService } from "../../services/analytics-service/analytics.ser
 import { ENTRYEXIT } from "../../config/types";
 import { LoadNotification } from "../actions/notification.action";
 import { catchError, EMPTY, tap } from "rxjs";
+import { Logout } from "../actions/auth.action";
+
+const NOTIFICATION_DEFAULT: NOTIFICATIONSTATEMODEL = {
+    notifications: null
+}
 
 @State<NOTIFICATIONSTATEMODEL>({
     name: 'notification',
-    defaults: {
-        notifications: null
-    },
+    defaults: NOTIFICATION_DEFAULT,
 })
 @Injectable()
 export class NotificationState {
@@ -34,4 +37,8 @@ export class NotificationState {
         );
     };
 
+    @Action(Logout)
+    clear(ctx: StateContext<NOTIFICATIONSTATEMODEL>) {
+        ctx.setState({ ...NOTIFICATION_DEFAULT });
+    };
 }

@@ -1,6 +1,7 @@
 import { Component, HostListener, inject } from '@angular/core';
 import { Route, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TooltipModule } from 'primeng/tooltip';
+import { AuthService } from '../../../services/auth/auth.service';
 
 @Component({
   selector: 'app-left-panel',
@@ -10,6 +11,7 @@ import { TooltipModule } from 'primeng/tooltip';
 })
 export class LeftPanelComponent {
   private router = inject(Router);
+  private authService = inject(AuthService);
 
   isCollapsed = false;
 
@@ -22,8 +24,7 @@ export class LeftPanelComponent {
     this.isCollapsed = window.innerWidth < 768;
   }
 
-  onLogOut() {
-    localStorage.clear();
-    this.router.navigate(['/login'], { replaceUrl: true })
+  onLogOut(): void {
+    this.authService.logout();
   }
 }

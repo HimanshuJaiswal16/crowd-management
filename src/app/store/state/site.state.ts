@@ -7,14 +7,17 @@ import { SiteService } from '../../services/site-service/site.service';
 import { SITE } from '../../config/types';
 import { SITESTATEMODEL } from '../state.model';
 import { LoadSiteById, LoadSites, SelectSite } from '../actions/site.action';
+import { Logout } from '../actions/auth.action';
+
+const SITE_DEFAULTS: SITESTATEMODEL = {
+  sites: [],
+  selectedSite: null,
+  siteById: null
+}
 
 @State<SITESTATEMODEL>({
   name: 'site',
-  defaults: {
-    sites: [],
-    selectedSite: null,
-    siteById: null
-  },
+  defaults: SITE_DEFAULTS,
 })
 @Injectable()
 export class SiteState {
@@ -30,7 +33,7 @@ export class SiteState {
     return state.selectedSite;
   }
 
-   @Selector()
+  @Selector()
   static selectedSiteById(state: SITESTATEMODEL): SITE | null {
     return state.siteById;
   }
@@ -69,5 +72,10 @@ export class SiteState {
         return EMPTY;
       })
     )
+  }
+
+  @Action(Logout)
+  clear(ctx: StateContext<SITESTATEMODEL>) {
+    ctx.setState({ ...SITE_DEFAULTS });
   }
 }

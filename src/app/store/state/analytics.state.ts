@@ -6,18 +6,21 @@ import { DEMOGRAPHICS, DWELL, ENTRYEXIT, FOOTFALL, OCCUPANCY } from "../../confi
 import { LoadDemographics, LoadDwell, LoadEntryExit, LoadFootfall, LoadOccupancy, LoadYesterdayDwell, LoadYesterdayFootfall } from "../actions/analytics.action";
 import { catchError, tap } from "rxjs/operators";
 import { EMPTY } from "rxjs";
+import { Logout } from "../actions/auth.action";
+
+const ANALYTICS_DEFAULTS: ANALYTICSSTATEMODEL = {
+    footfall: null,
+    occupancy: null,
+    dwell: null,
+    demographics: null,
+    entryExit: null,
+    yesterdayFootfall: null,
+    yesterdayDwell: null,
+};
 
 @State<ANALYTICSSTATEMODEL>({
     name: 'analytics',
-    defaults: {
-        footfall: null,
-        occupancy: null,
-        dwell: null,
-        demographics: null,
-        entryExit: null,
-        yesterdayFootfall: null,
-        yesterdayDwell: null,
-    },
+    defaults: ANALYTICS_DEFAULTS,
 })
 @Injectable()
 export class AnalyticsState {
@@ -148,5 +151,10 @@ export class AnalyticsState {
             })
         );
     };
+
+    @Action(Logout)
+    clear(ctx: StateContext<ANALYTICSSTATEMODEL>) {
+        ctx.setState({ ...ANALYTICS_DEFAULTS });
+    }
 
 }

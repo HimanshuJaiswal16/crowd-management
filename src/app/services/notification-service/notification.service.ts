@@ -6,13 +6,13 @@ import {
   catchError,
   EMPTY,
   finalize,
+  Subscription,
   switchMap,
   tap,
   timer
 } from 'rxjs';
 
 import { SiteState } from '../../store/state/site.state';
-import { AnalyticsState } from '../../store/state/analytics.state';
 
 import { lastMinutesRange, time12Label } from '../../utils/timezone.util';
 import { LIVE_DATA_CONFIG } from '../../config/live-data.config';
@@ -41,6 +41,8 @@ export class NotificationService {
   isLoading = signal(false);
   hasNew = signal(false);
   unread = signal<ReadonlySet<string>>(new Set());
+
+  private pollSub?: Subscription;
 
   getNotifications() {
     return this.notification();
@@ -87,57 +89,53 @@ export class NotificationService {
   });
 
   constructor() {
-    toObservable(this.selectedSite).pipe(
+    // restart polling whenever the site changes
+    toObservable(this.selectedSite)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.start());
+  }
 
-      switchMap(site => {
-        this.reset();
+  start() {
+    this.stop(); // never run two timers at once
 
-        if (!site) return EMPTY;
+    const site = this.selectedSite();
+    if (!site) return;
 
-        this.isLoading.set(true);
+    this.isLoading.set(true);
 
-        return timer(0, REFRESH).pipe(
-          switchMap(() => {
+    this.pollSub = timer(0, REFRESH).pipe(
+      switchMap(() => {
+        const { from, to } = lastMinutesRange(WINDOW_MINUTES);
 
-            const { from, to } = lastMinutesRange(
-              WINDOW_MINUTES
-            );
-
-            return this.store.dispatch(
-              new LoadNotification({
-                siteId: site.siteId,
-                fromUtc: from,
-                toUtc: to,
-                pageSize: 100,
-                pageNumber: 1
-              })
-            ).pipe(
-
-              tap(() => {
-                this.now.set(to);
-                this.loadedSiteId.set(site.siteId);
-                this.trackNew();
-              }),
-
-              catchError(error => {
-                console.error(
-                  'Error loading entry/exit notifications:',
-                  error
-                );
-                return EMPTY;
-              }),
-
-              finalize(() => {
-                this.isLoading.set(false);
-              })
-            );
+        return this.store.dispatch(
+          new LoadNotification({
+            siteId: site.siteId,
+            fromUtc: from,
+            toUtc: to,
+            pageSize: 100,
+            pageNumber: 1
           })
+        ).pipe(
+          tap(() => {
+            this.now.set(to);
+            this.loadedSiteId.set(site.siteId);
+            this.trackNew();
+          }),
+          catchError(error => {
+            console.error('Error loading entry/exit notifications:', error);
+            return EMPTY;
+          }),
+          finalize(() => this.isLoading.set(false))
         );
-      }),
-
-      takeUntilDestroyed()
-
+      })
     ).subscribe();
+  }
+
+  stop() {
+    this.pollSub?.unsubscribe();
+    this.pollSub = undefined;
+    this.drawerOpen = false;
+    this.reset();
   }
 
   open() {

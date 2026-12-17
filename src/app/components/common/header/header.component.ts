@@ -36,6 +36,8 @@ export class HeaderComponent implements OnInit {
     if (!this.sites().length) {
       this.store.dispatch(new LoadSites());
     }
+
+     this.notifications.start();
   }
 
   onSiteChange(event: SelectChangeEvent): void {
@@ -45,5 +47,9 @@ export class HeaderComponent implements OnInit {
   openNotifications(): void {
     this.isNotificationVisible = true;
     this.notifications.open();
+  }
+
+  ngOnDestroy(): void {
+    this.notifications.stop();
   }
 }
