@@ -30,7 +30,13 @@ A web dashboard for monitoring site crowd activity, including footfall, occupanc
    npm install
    ```
 
-3. Set the backend API URL in `src/environments/environment.ts`. Keep any other properties already in the file.
+3. Generate the environment files. Skip this step if `src/environments/` already exists.
+
+   ```bash
+   ng generate environments
+   ```
+
+   This creates `environment.ts` and `environment.development.ts` in `src/environments/`. Add the backend API URL to both files, keeping any other properties already present.
 
    ```ts
    export const environment = {
