@@ -5,6 +5,11 @@ export class LoadFootfall {
     constructor(public payload: FOOTFALLPAYLOAD) {}
 }
 
+export class LoadYesterdayFootfall {
+    static readonly type = '[Analytics] Load Yesterday Footfall';
+    constructor(public payload: FOOTFALLPAYLOAD) {}
+}
+
 export class LoadOccupancy {
     static readonly type = '[Analytics] Load Occupancy';
     constructor(public payload: OCCUPANCYPAYLOAD) {}
@@ -12,6 +17,11 @@ export class LoadOccupancy {
 
 export class LoadDwell {
     static readonly type = '[Analytics] Load Dwell';
+    constructor(public payload: DWELLPAYLOAD) {}
+}
+
+export class LoadYesterdayDwell {
+    static readonly type = '[Analytics] Load Yesterday Dwell';
     constructor(public payload: DWELLPAYLOAD) {}
 }
 

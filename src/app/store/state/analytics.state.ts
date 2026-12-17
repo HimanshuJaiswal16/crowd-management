@@ -3,7 +3,7 @@ import { ANALYTICSSTATEMODEL } from "../state.model";
 import { inject, Injectable } from "@angular/core";
 import { AnalyticsService } from "../../services/analytics-service/analytics.service";
 import { DEMOGRAPHICS, DWELL, ENTRYEXIT, FOOTFALL, OCCUPANCY } from "../../config/types";
-import { LoadDemographics, LoadDwell, LoadEntryExit, LoadFootfall, LoadOccupancy } from "../actions/analytics.action";
+import { LoadDemographics, LoadDwell, LoadEntryExit, LoadFootfall, LoadOccupancy, LoadYesterdayDwell, LoadYesterdayFootfall } from "../actions/analytics.action";
 import { catchError, tap } from "rxjs/operators";
 import { EMPTY } from "rxjs";
 
@@ -15,6 +15,8 @@ import { EMPTY } from "rxjs";
         dwell: null,
         demographics: null,
         entryExit: null,
+        yesterdayFootfall: null,
+        yesterdayDwell: null,
     },
 })
 @Injectable()
@@ -46,12 +48,34 @@ export class AnalyticsState {
         return state.entryExit;
     };
 
+    @Selector()
+    static yesterdayFootfall(state: ANALYTICSSTATEMODEL): FOOTFALL | null {
+        return state.yesterdayFootfall;
+    }
+
+    @Selector()
+    static yesterdayDwell(state: ANALYTICSSTATEMODEL): DWELL | null {
+        return state.yesterdayDwell;
+    }
 
     @Action(LoadFootfall)
     loadFootFall(ctx: StateContext<ANALYTICSSTATEMODEL>, action: LoadFootfall) {
         return this.analyticsService.getFootfall(action.payload).pipe(
             tap((footfall: any) => {
                 ctx.patchState({ footfall });
+            }),
+            catchError((err) => {
+                console.error(err);
+                return EMPTY;
+            })
+        );
+    };
+
+    @Action(LoadYesterdayFootfall)
+    loadYesterdayFootFall(ctx: StateContext<ANALYTICSSTATEMODEL>, action: LoadYesterdayFootfall) {
+        return this.analyticsService.getFootfall(action.payload).pipe(
+            tap((yesterdayFootfall: any) => {
+                ctx.patchState({ yesterdayFootfall });
             }),
             catchError((err) => {
                 console.error(err);
@@ -99,11 +123,23 @@ export class AnalyticsState {
         );
     };
 
+    @Action(LoadYesterdayDwell)
+    loadYesterdayDwell(ctx: StateContext<ANALYTICSSTATEMODEL>, action: LoadYesterdayDwell) {
+        return this.analyticsService.getDwell(action.payload).pipe(
+            tap((yesterdayDwell: any) => {
+                ctx.patchState({ yesterdayDwell })
+            }),
+            catchError((err) => {
+                console.error(err);
+                return EMPTY;
+            })
+        );
+    };
+
     @Action(LoadDemographics)
     loadDemographics(ctx: StateContext<ANALYTICSSTATEMODEL>, action: LoadDemographics) {
         return this.analyticsService.getDemographics(action.payload).pipe(
             tap((demographics: any) => {
-                console.log(demographics)
                 ctx.patchState({ demographics })
             }),
             catchError((err) => {

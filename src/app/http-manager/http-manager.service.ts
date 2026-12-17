@@ -46,6 +46,6 @@ export class HttpManagerService {
 
   private handleError(error: any) {
      console.error('API Error:', error);
-    return throwError(() => new Error(error.message || 'Server Error'));
+    return throwError(() => error);
   }
 }

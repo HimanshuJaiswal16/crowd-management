@@ -1,22 +1,37 @@
+
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Store } from '@ngxs/store';
-import { catchError, EMPTY, finalize, switchMap, tap, timer } from 'rxjs';
+import {
+  catchError,
+  EMPTY,
+  finalize,
+  switchMap,
+  tap,
+  timer
+} from 'rxjs';
+
 import { SiteState } from '../../store/state/site.state';
-import { AnalyticsService } from '../analytics-service/analytics.service';
+import { AnalyticsState } from '../../store/state/analytics.state';
+
 import { lastMinutesRange, time12Label } from '../../utils/timezone.util';
 import { LIVE_DATA_CONFIG } from '../../config/live-data.config';
+import { NotificationState } from '../../store/state/notification.state';
+import { LoadNotification } from '../../store/actions/notification.action';
 
-const { notificationsWindowMinutes: WINDOW_MINUTES, notificationsRefreshMs: REFRESH } = LIVE_DATA_CONFIG;
+const {
+  notificationsWindowMinutes: WINDOW_MINUTES,
+  notificationsRefreshMs: REFRESH
+} = LIVE_DATA_CONFIG;
 
-@Injectable(
-  { providedIn: 'root' }
-)
+@Injectable({
+  providedIn: 'root'
+})
 export class NotificationService {
+
   private store = inject(Store);
   private selectedSite = this.store.selectSignal(SiteState.selectedSite);
-  private analyticsService = inject(AnalyticsService);
-  private records = signal<any[]>([]);
+  private notification = this.store.selectSignal(NotificationState.notifications);
 
   private now = signal(Date.now());
   private loadedSiteId = signal<string | null>(null);
@@ -27,18 +42,42 @@ export class NotificationService {
   hasNew = signal(false);
   unread = signal<ReadonlySet<string>>(new Set());
 
+  getNotifications() {
+    return this.notification();
+  }
+
   events = computed(() => {
     const site: any = this.selectedSite();
-    if (!site || site.siteId !== this.loadedSiteId()) return [];
 
-    const { from, to } = lastMinutesRange(WINDOW_MINUTES, this.now());
+    if (!site || site.siteId !== this.loadedSiteId()) {
+      return [];
+    }
 
-    return this.records()
-      .flatMap(item => [
-        { item, utc: item.entryUtc, action: 'Entered' },
-        { item, utc: item.exitUtc, action: 'Exited' }
+    const response = this.getNotifications();
+    const records = response?.records ?? [];
+    const { from, to } = lastMinutesRange(
+      WINDOW_MINUTES,
+      this.now()
+    );
+
+    return records
+      .flatMap((item: any) => [
+        {
+          item,
+          utc: item.entryUtc,
+          action: 'Entered'
+        },
+        {
+          item,
+          utc: item.exitUtc,
+          action: 'Exited'
+        }
       ])
-      .filter(e => e.utc && e.utc >= from && e.utc <= to)
+      .filter(e =>
+        e.utc &&
+        e.utc >= from &&
+        e.utc <= to
+      )
       .sort((a, b) => b.utc - a.utc)
       .map(e => ({
         ...e,
@@ -49,34 +88,55 @@ export class NotificationService {
 
   constructor() {
     toObservable(this.selectedSite).pipe(
+
       switchMap(site => {
         this.reset();
+
         if (!site) return EMPTY;
+
         this.isLoading.set(true);
 
         return timer(0, REFRESH).pipe(
           switchMap(() => {
-            const { from, to } = lastMinutesRange(WINDOW_MINUTES);
 
-            return this.analyticsService.getEntryExit(
-              { siteId: site.siteId, fromUtc: from, toUtc: to, pageSize: 100, pageNumber: 1 }
+            const { from, to } = lastMinutesRange(
+              WINDOW_MINUTES
+            );
+
+            return this.store.dispatch(
+              new LoadNotification({
+                siteId: site.siteId,
+                fromUtc: from,
+                toUtc: to,
+                pageSize: 100,
+                pageNumber: 1
+              })
             ).pipe(
-              tap((response: any) => {
-                this.records.set(response?.records ?? []);
+
+              tap(() => {
                 this.now.set(to);
                 this.loadedSiteId.set(site.siteId);
                 this.trackNew();
               }),
+
               catchError(error => {
-                console.error('Error loading entry/exit notifications:', error);
+                console.error(
+                  'Error loading entry/exit notifications:',
+                  error
+                );
                 return EMPTY;
               }),
-              finalize(() => this.isLoading.set(false))
+
+              finalize(() => {
+                this.isLoading.set(false);
+              })
             );
           })
         );
       }),
+
       takeUntilDestroyed()
+
     ).subscribe();
   }
 
@@ -90,8 +150,11 @@ export class NotificationService {
   }
 
   markRead(key: string) {
-    this.unread.update(keys => new Set([...keys].filter(k => k !== key)));
+    this.unread.update(keys =>
+      new Set([...keys].filter(k => k !== key))
+    );
   }
+
 
   private trackNew() {
     const keys = this.events().map(e => e.key);
@@ -102,16 +165,22 @@ export class NotificationService {
     }
 
     const fresh = keys.filter(k => !this.known!.has(k));
+
     if (!fresh.length) return;
 
     fresh.forEach(k => this.known!.add(k));
-    this.unread.update(old => new Set([...old, ...fresh]));
-    if (!this.drawerOpen) this.hasNew.set(true);
+
+    this.unread.update(old =>
+      new Set([...old, ...fresh])
+    );
+
+    if (!this.drawerOpen) {
+      this.hasNew.set(true);
+    }
   }
 
   private reset() {
     this.known = null;
-    this.records.set([]);
     this.loadedSiteId.set(null);
     this.hasNew.set(false);
     this.unread.set(new Set());

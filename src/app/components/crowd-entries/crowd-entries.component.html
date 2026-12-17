@@ -1,30 +1,5 @@
 <div class="crowd-entries">
-
-    @if (isLoading()) {
-        <!-- show skeleton table -->
-    <p-table [value]="customers()" [tableStyle]="{ 'min-width': '50rem' }">
-        <ng-template #header>
-            <tr>
-                <th style="width:20%">Name</th>
-                <th style="width:20%">Sex</th>
-                <th style="width:20%">Entry</th>
-                <th style="width:20%">Exit</th>
-                <th style="width:20%">Dwell Time</th>
-            </tr>
-        </ng-template>
-        <ng-template #body let-product>
-            <tr>
-                <td><p-skeleton /></td>
-                <td><p-skeleton /></td>
-                <td><p-skeleton /></td>
-                <td><p-skeleton /></td>
-                <td><p-skeleton /></td>
-            </tr>
-        </ng-template>
-    </p-table>
-    }@else {
-        <!-- show data with table -->
-    <p-table [value]="customers()" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="onPageChange($event)"
+    <p-table [value]="rows()" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="onPageChange($event)"
         [paginator]="true" [first]="page().first" [rows]="page().rows" [totalRecords]="totalRecords()"
         [rowsPerPageOptions]="[5, 10, 25, 50]" [tableStyle]="{ 'min-width': '50rem' }">
         <ng-template #header>
@@ -38,6 +13,20 @@
         </ng-template>
 
         <ng-template #body let-customer>
+            @if (isLoading()) {
+            <tr>
+                <td>
+                    <div class="name-cell">
+                        <p-skeleton shape="circle" size="2rem" />
+                        <p-skeleton width="8rem" />
+                    </div>
+                </td>
+                <td><p-skeleton /></td>
+                <td><p-skeleton /></td>
+                <td><p-skeleton /></td>
+                <td><p-skeleton /></td>
+            </tr>
+            } @else {
             <tr>
                 <td>
                     <div class="name-cell">
@@ -50,6 +39,7 @@
                 <td>{{ formatTime(customer.exitUtc) }}</td>
                 <td>{{ formatDwell(customer.dwellMinutes) }}</td>
             </tr>
+            }
         </ng-template>
 
         <ng-template #emptymessage>
@@ -58,6 +48,4 @@
             </tr>
         </ng-template>
     </p-table>
-    }
-
 </div>

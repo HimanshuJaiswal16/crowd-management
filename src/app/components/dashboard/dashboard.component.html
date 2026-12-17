@@ -6,15 +6,15 @@
 
             <div
                 class="flex flex-1 flex-col sm:flex-row rounded-lg border border-gray-200 
-                bg-white divide-y sm:divide-y-0 sm:divide-x divide-gray-200 py-3">
-                @for (stat of stats().slice(0, 2); track stat.label) {
+                bg-white divide-y sm:divide-y-0 sm:divide-x divide-gray-200 sm:py-3 max-sm:px-3">
+                @for (stat of overview.stats().slice(0, 2); track stat.label) {
                 <div class="flex-1 min-w-0">
                     <ng-container *ngTemplateOutlet="statTpl; context: { $implicit: stat }" />
                 </div>
                 }
             </div>
             <div class="w-full lg:w-1/3 rounded-lg border border-gray-200 bg-white py-3">
-                <ng-container *ngTemplateOutlet="statTpl; context: { $implicit: stats()[2] }" />
+                <ng-container *ngTemplateOutlet="statTpl; context: { $implicit: overview.stats()[2] }" />
             </div>
 
         </div>
@@ -27,12 +27,13 @@
 
             }@else {
             <div class="flex justify-between text-xs mb-2">
-                <p class="font-semibold">Overall Occupancy</p>
-                <span class="text-gray-500"><span class="text-[#7fb1b1]">●</span> Occupancy</span>
+                <p class="text-sm font-medium">Overall Occupancy</p>
+                <span class="text-sm font-medium"><span class="legend occupancy-legend"></span> Occupancy</span>
             </div>
             <div class="relative h-52 sm:h-60 w-full min-w-0">
-                <p-chart class="block h-full w-full" type="line" height="100%" [data]="overallOccupancyDetails()"
-                    [options]="occupancyOptions" [plugins]="occupancyPlugins" />
+                <p-chart #occupancyChart class="block h-full w-full" type="line" height="100%"
+                    [data]="overview.overallOccupancyDetails()" [options]="overview.occupancyOptions"
+                    [plugins]="overview.occupancyPlugins" />
             </div>
             }
 
@@ -51,11 +52,11 @@
                     <p-skeleton width="60%" height="0.75rem" />
                 </div>
                 }@else {
-                <p class="text-xs font-semibold">Chart of Demographics</p>
+                <p class="text-sm font-medium">Chart of Demographics</p>
 
                 <div class="relative mx-auto my-5 size-36">
                     <p-chart class="block h-full w-full" type="doughnut" height="100%"
-                        [data]="chartOfDemographicsDetails()" [options]="doughnutOptions" />
+                        [data]="overview.chartOfDemographicsDetails()" [options]="overview.doughnutOptions" />
                     <div class="absolute inset-0 flex flex-col items-center justify-center text-xs pointer-events-none">
                         <span>Total Crowd</span>
                         <strong>100%</strong>
@@ -63,12 +64,12 @@
                 </div>
 
                 <p class="flex items-center gap-1 text-xs">
-                    <span class="material-symbols-outlined donut-male-legend">man</span><b>{{ genderSplit().male }}%</b>
+                    <span class="material-symbols-outlined donut-male-legend">man</span><b>{{ overview.genderSplit().male }}%</b>
                     Males
                 </p>
                 <p class="flex items-center gap-1 text-xs">
-                    <span class="material-symbols-outlined donut-female-legend">woman</span><b>{{ genderSplit().female
-                        }}%</b> Females
+                    <span class="material-symbols-outlined donut-female-legend">woman</span><b>{{ overview.genderSplit().female }}%</b>
+                    Females
                 </p>
                 }
 
@@ -86,8 +87,8 @@
                     </span>
                 </div>
                 <div class="relative h-60 sm:h-64 w-full min-w-0">
-                    <p-chart class="block h-full w-full" type="line" height="100%" [data]="demographicsAnalysis()"
-                        [options]="chartOptions" />
+                    <p-chart class="block h-full w-full" type="line" height="100%"
+                        [data]="overview.demographicsAnalysis()" [options]="overview.chartOptions" />
                 </div>
                 }
 
@@ -105,7 +106,7 @@
         <p-skeleton width="65%" height="0.75rem" />
     </div>
     }@else {
-    <div class="px-5">
+    <div class="px-5 max-sm:py-4">
         <p class="text-xs font-semibold">{{ stat.label }}</p>
         <h5 class="text-lg font-semibold my-1">{{ stat.value }}</h5>
         <span class="material-symbols-outlined !text-lg" [class]="stat.up ? 'text-emerald-600' : 'text-red-600'">

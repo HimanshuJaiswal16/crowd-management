@@ -20,8 +20,8 @@ export class LoginComponent {
 
   signInForm = this.fb.nonNullable.group({
     email: ['', [
-        Validators.required,
-        Validators.pattern(/^\s*[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\s*$/)]
+      Validators.required,
+      Validators.pattern(/^\s*[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\s*$/)]
     ],
     password: ['', [Validators.required, Validators.minLength(3)]]
   });
@@ -83,10 +83,10 @@ export class LoginComponent {
     switch (error.status) {
       case 0:
         return 'Cannot reach the server. Check your internet connection and try again.';
-      case 400:
       case 401:
+        return error.error.errorMessage;
       case 404:
-        return 'Email or password is incorrect.';
+        return error.error.errorMessage;
       case 403:
         return 'Your account does not have access. Contact your administrator.';
       case 429:

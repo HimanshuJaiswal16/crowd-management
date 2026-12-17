@@ -12,6 +12,7 @@ import { SiteState } from './store/state/site.state';
 import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
 import { AnalyticsState } from './store/state/analytics.state';
 import { MessageService } from 'primeng/api';
+import { NotificationState } from './store/state/notification.state';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -23,7 +24,7 @@ export const appConfig: ApplicationConfig = {
       theme: { preset: Aura },
     }),
     provideStore(
-      [SiteState, AnalyticsState],
+      [SiteState, AnalyticsState, NotificationState],
       withNgxsStoragePlugin({
         keys: '*',
         beforeSerialize: (state: any) => ({

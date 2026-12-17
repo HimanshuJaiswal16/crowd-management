@@ -12,4 +12,10 @@ export interface ANALYTICSSTATEMODEL {
     dwell: DWELL | null;
     demographics: DEMOGRAPHICS | null;
     entryExit: ENTRYEXIT | null;
+    yesterdayFootfall: FOOTFALL | null;
+    yesterdayDwell: DWELL | null;
+}
+
+export interface NOTIFICATIONSTATEMODEL {
+    notifications: ENTRYEXIT | null;
 }

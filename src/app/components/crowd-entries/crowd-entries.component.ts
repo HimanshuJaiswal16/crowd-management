@@ -1,14 +1,15 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Store } from '@ngxs/store';
-import { TableLazyLoadEvent, TableModule } from 'primeng/table';
-import { catchError, EMPTY, switchMap, tap, timer } from 'rxjs';
-import { SiteState } from '../../store/state/site.state';
-import { AnalyticsState } from '../../store/state/analytics.state';
-import { LoadEntryExit } from '../../store/actions/analytics.action';
-import { siteDayRange, time12Label } from '../../utils/timezone.util';
-import { LIVE_DATA_CONFIG } from '../../config/live-data.config';
 import { Skeleton } from 'primeng/skeleton';
+import { TableLazyLoadEvent, TableModule } from 'primeng/table';
+import { EMPTY, catchError, defaultIfEmpty, switchMap, tap, timer } from 'rxjs';
+
+import { LIVE_DATA_CONFIG } from '../../config/live-data.config';
+import { LoadEntryExit } from '../../store/actions/analytics.action';
+import { AnalyticsState } from '../../store/state/analytics.state';
+import { SiteState } from '../../store/state/site.state';
+import { siteDayRange, time12Label } from '../../utils/timezone.util';
 
 @Component({
   selector: 'app-crowd-entries',
@@ -19,41 +20,39 @@ import { Skeleton } from 'primeng/skeleton';
 export class CrowdEntriesComponent {
   private store = inject(Store);
 
-  selectedSite = this.store.selectSignal(SiteState.selectedSite);
-  entryExit = this.store.selectSignal(AnalyticsState.entryExit);
-  isLoading = signal<boolean>(true);
-  loadedRequest = signal<string | null>(null);
-
-
-  customers = computed<any[]>(() => (this.entryExit() as any)?.records ?? []);
-  totalRecords = computed<number>(() => (this.entryExit() as any)?.totalRecords ?? 0);
+  private selectedSite = this.store.selectSignal(SiteState.selectedSite);
+  private entryExit = this.store.selectSignal(AnalyticsState.entryExit);
+  private loadedKey = signal<string | null>(null);
 
   page = linkedSignal<unknown, { first: number; rows: number }>({
     source: this.selectedSite,
     computation: (_, previous) => ({ first: 0, rows: previous?.value.rows ?? 10 })
   });
 
-  private timeZone = computed<string | undefined>(() => (this.selectedSite() as any)?.timezone);
+  private request = computed(() => {
+    const site = this.selectedSite();
+    const { first, rows } = this.page();
+    return { site, first, rows, key: `${site?.siteId}-${first}-${rows}` };
+  });
 
-  private request = computed(() => ({ site: this.selectedSite(), ...this.page() }));
+  isLoading = computed(() => this.loadedKey() !== this.request().key);
+  totalRecords = computed<number>(() => (this.entryExit() as any)?.totalRecords ?? 0);
+
+  rows = computed<any[]>(() =>
+    this.isLoading()
+      ? Array.from({ length: this.page().rows }, () => ({}))
+      : (this.entryExit() as any)?.records ?? []
+  );
 
   constructor() {
     toObservable(this.request).pipe(
-      switchMap(({ site, first, rows }) => {
-        if (!site) {
-          this.isLoading.set(false);
-          return EMPTY;
-        }
-
-        const requestKey = `${site.siteId}-${first}-${rows}`;
-
-        this.isLoading.set(true);
+      tap(() => this.loadedKey.set(null)),
+      switchMap(({ site, first, rows, key }) => {
+        if (!site) return EMPTY;
 
         return timer(0, LIVE_DATA_CONFIG.entriesRefreshMs).pipe(
           switchMap(() => {
-            const timeZone = site.timezone ??
-              Intl.DateTimeFormat().resolvedOptions().timeZone;
-
+            const timeZone = site.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
             const { from, to } = siteDayRange(timeZone);
 
             return this.store.dispatch(new LoadEntryExit({
@@ -62,17 +61,12 @@ export class CrowdEntriesComponent {
               toUtc: to,
               pageSize: rows,
               pageNumber: first / rows + 1
-            }));
+            })).pipe(
+              defaultIfEmpty(null),
+              catchError(() => EMPTY)
+            );
           }),
-          tap(() => {
-            this.loadedRequest.set(requestKey);
-            this.isLoading.set(false);
-          }),
-          catchError(err => {
-            console.error('Entry exit API error:', err);
-            this.isLoading.set(false);
-            return EMPTY;
-          })
+          tap(() => this.loadedKey.set(key))
         );
       }),
       takeUntilDestroyed()
@@ -80,11 +74,15 @@ export class CrowdEntriesComponent {
   }
 
   onPageChange(event: TableLazyLoadEvent) {
-    this.page.set({ first: event.first ?? 0, rows: event.rows ?? this.page().rows });
+    const first = event.first ?? 0;
+    const rows = event.rows ?? this.page().rows;
+    if (first !== this.page().first || rows !== this.page().rows) {
+      this.page.set({ first, rows });
+    }
   }
 
   formatTime(utc: number | null | undefined): string {
-    return time12Label(utc, this.timeZone());
+    return time12Label(utc, this.selectedSite()?.timezone);
   }
 
   /** Same person + gender always gives the same face. */
