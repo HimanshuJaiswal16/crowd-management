@@ -1,0 +1,36 @@
+<div class="crowd-entries">
+    <p-table [value]="customers()" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="onPageChange($event)"
+        [paginator]="true" [first]="page().first" [rows]="page().rows" [totalRecords]="totalRecords()"
+        [rowsPerPageOptions]="[5, 10, 25, 50]" [tableStyle]="{ 'min-width': '50rem' }">
+        <ng-template #header>
+            <tr>
+                <th style="width:20%">Name</th>
+                <th style="width:20%">Sex</th>
+                <th style="width:20%">Entry</th>
+                <th style="width:20%">Exit</th>
+                <th style="width:20%">Dwell Time</th>
+            </tr>
+        </ng-template>
+
+        <ng-template #body let-customer>
+            <tr>
+                <td>
+                    <div class="name-cell">
+                        <img class="avatar" [src]="customer.imageUrl || avatarUrl(customer)" alt="" />
+                        {{ customer.personName }}
+                    </div>
+                </td>
+                <td>{{ customer.gender }}</td>
+                <td>{{ formatTime(customer.entryUtc) }}</td>
+                <td>{{ formatTime(customer.exitUtc) }}</td>
+                <td>{{ formatDwell(customer.dwellMinutes) }}</td>
+            </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="5">No records found</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

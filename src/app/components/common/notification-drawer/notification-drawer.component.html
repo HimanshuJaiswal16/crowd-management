@@ -1,0 +1,39 @@
+<div class="notifications-wrapper flex flex-col gap-3">
+    @if (isLoading()) {
+    <div class="text-center p-4">
+        Loading notifications...
+    </div>
+    }
+    @else if (!events().length) {
+    <div class="text-center p-4 text-sm text-gray-500">
+        No entries or exits in the last 10 minutes
+    </div>
+    }
+    @else {
+
+    @for (event of events(); track event.key) {
+    <div class="notification p-3 cursor-pointer" role="button" tabindex="0"
+        [ngClass]="{ '!bg-blue-100 border-l-4 border-blue-600': notifications.unread().has(event.key) }"
+        (click)="notifications.markRead(event.key)" (keydown.enter)="notifications.markRead(event.key)">
+        <div class="notification-date-time text-sm">
+            {{ event.time }}
+        </div>
+
+        <div class="user-detail font-medium">
+            {{ event.item.personName }} {{ event.action }}
+        </div>
+
+        <div class="zone text-sm flex justify-start items-center gap-1">
+            <i class="pi pi-map-marker"></i>
+            {{ event.item.zoneName | zoneName }}
+        </div>
+
+        <div class="severity-wrapper text-end">
+            <span class="serverity text-sm" [ngClass]="event.item.severity">
+                {{ event.item.severity }}
+            </span>
+        </div>
+    </div>
+    }
+    }
+</div>

@@ -1,0 +1,68 @@
+.header {
+    background-color: #ffffff;
+    padding: 8px 12px;
+
+    .location-container {
+        border: 1px solid #E2E2EA;
+        border-radius: 22px;
+        padding: 4px;
+    }
+
+    .user-icon {
+        display: inline-block;
+        background: #47B2B0;
+        color: #ffff;
+        border-radius: 50%;
+        padding: 2px 4px;
+        font-size: 14px;
+    }
+
+    .bell-icon {
+        color: var(--text-color);
+    }
+}
+
+.collapse-panel {
+    display: grid;
+    width: 100%;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 300ms ease, visibility 300ms;
+
+    &.open {
+        grid-template-rows: 1fr;
+        visibility: visible;
+    }
+}
+
+.collapse-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.collapsible-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: none;
+    color: #000;
+}
+
+.collapsible-button:focus-visible{
+  outline: none;
+}
+
+@media (min-width: 1024px) {
+    .collapse-panel {
+        display: flex;
+        width: auto;
+        flex: 1;
+        visibility: visible;
+    }
+
+    .collapse-inner {
+        display: flex;
+        flex: 1;
+        overflow: visible;
+    }
+}

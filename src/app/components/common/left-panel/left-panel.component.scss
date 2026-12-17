@@ -1,0 +1,85 @@
+$duration: 400ms;
+$ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+:host {
+    display: block;
+    flex-shrink: 0;
+}
+
+.left-panel {
+    width: 15rem;
+    transition: width $duration $ease;
+    will-change: width;
+    background: radial-gradient(130.14% 50% at 50% 50%, #0A5D5C 0%, #282829 100%);
+    position: relative;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+
+        background: url('/images/left-panel-background.png') center / contain no-repeat;
+    }
+
+}
+
+a.active::before {
+    position: absolute;
+    content: "";
+    width: 4px;
+    height: 22px;
+    background-color: #fff;
+    left: 0;
+    border-radius: 6px;
+}
+
+.collapsible-button {
+    background: none;
+}
+
+.collapsible-button:focus-visible {
+    outline: none;
+}
+
+.brand {
+    max-width: 10rem;
+    transition: max-width $duration $ease, opacity 250ms ease 100ms;
+}
+
+.label {
+    transition: opacity 250ms ease 120ms, transform $duration $ease;
+}
+
+.menu-icon,
+.logo-icon {
+    transition: opacity $duration $ease;
+}
+
+.logo-icon {
+    opacity: 0;
+}
+
+.left-panel.collapsed {
+    width: 4rem;
+
+    .brand {
+        max-width: 0;
+        opacity: 0;
+        transition-delay: 0ms;
+    }
+
+    .label {
+        opacity: 0;
+        transform: translateX(-0.5rem);
+        transition-delay: 0ms;
+    }
+
+    .menu-icon {
+        opacity: 0;
+    }
+
+    .logo-icon {
+        opacity: 1;
+    }
+}

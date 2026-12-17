@@ -1,0 +1,40 @@
+<div class="header flex flex-wrap items-center gap-x-3">
+    <h6 class="title">Crowd Solutions</h6>
+
+    <button type="button" class="collapsible-button ml-auto size-8 cursor-pointer rounded-md lg:hidden"
+        (click)="isOpen = !isOpen" aria-label="Toggle header menu" [attr.aria-expanded]="isOpen">
+        <i class="pi" [class]="isOpen ? 'pi-chevron-up' : 'pi-chevron-down'" style="font-size: 1.5rem"></i>
+    </button>
+
+    <div class="collapse-panel" [class.open]="isOpen">
+        <div class="collapse-inner">
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 lg:flex-1 lg:pt-0">
+                <p-select [options]="sites()" [ngModel]="selectedSite()" (onChange)="onSiteChange($event)"
+                    optionLabel="name" placeholder="Select Site" class="w-full md:w-56" size="small" appendTo="body" />
+
+                <div class="flex items-center gap-3">
+                    <div class="location-container flex items-center gap-3">
+                        <span class="user-icon">EN</span>
+                        <img src="/images/header/localizationIcon.png" alt="">
+                    </div>
+
+                    <button type="button" class="collapsible-button rounded-md !p-0" (click)="openNotifications()"
+                        [attr.aria-label]="notifications.hasNew() ? 'Notifications, new' : 'Notifications'">
+                        <span class="relative inline-block">
+                            <i class="pi pi-bell bell-icon" style="font-size: 1.3rem"></i>
+                            @if (notifications.hasNew()) {
+                            <span class="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-red-500"></span>
+                            }
+                        </span>
+                    </button>
+
+                    <div class="user-profile user-icon">HI</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p-drawer header="Alerts" [(visible)]="isNotificationVisible" position="right" (onHide)="notifications.close()">
+    <app-notification-drawer />
+</p-drawer>

@@ -1,0 +1,47 @@
+<div class="login-wrapper">
+    <div class="login-content">
+        <h1 class="welcome">Welcome to the Crowd Management System</h1>
+
+        <div class="login-card">
+            <div class="logo">
+                <img src="/logo.png" alt="">
+                <span>Kloudspot</span>
+            </div>
+
+            <div class="login-form px-5 py-4">
+                <form [formGroup]="signInForm" (ngSubmit)="onSubmit()" novalidate>
+                    @if (errorMessage()) {
+                    <div class="form-error" role="alert">{{ errorMessage() }}</div>
+                    }
+
+                    @let emailError = getError(signInForm.controls.email, 'Email');
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input id="email" type="email" formControlName="email" autocomplete="email"
+                            [class.invalid]="emailError" [attr.aria-invalid]="!!emailError" />
+                        <small class="validation-error">{{ emailError }}</small>
+                    </div>
+
+                    @let passwordError = getError(signInForm.controls.password, 'Password');
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="password-box flex gap-0 items-center">
+                            <input id="password" [type]="showPassword() ? 'text' : 'password'"
+                                formControlName="password" autocomplete="current-password"
+                                [class.invalid]="passwordError" [attr.aria-invalid]="!!passwordError" />
+                            <button type="button" class="toggle" (click)="showPassword.set(!showPassword())"
+                                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+                                <i class="pi" [class.pi-eye]="!showPassword()" [class.pi-eye-slash]="showPassword()"></i>
+                            </button>
+                        </div>
+                        <small class="validation-error">{{ passwordError }}</small>
+                    </div>
+
+                    <button type="submit" class="submit rounded-md w-full" [disabled]="isLoading()">
+                        {{ isLoading() ? 'Logging in...' : 'Login' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

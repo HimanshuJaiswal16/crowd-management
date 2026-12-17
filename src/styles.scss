@@ -1,1 +1,174 @@
-/* You can add global styles to this file, and also import other style files */
+@use 'tailwindcss';
+@import "primeicons/primeicons.css";
+
+:root {
+    --primary: #009490;
+    --text-color: #030303;
+    --high-severity-color: #B42018;
+    --low-severity-color: #00AB7B;
+    --medium-severity-color: #FF9900;
+    --head-text-color: #1E1E1F;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(150, 150, 150, 0.5);
+    border-radius: 50px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+    cursor: pointer;
+}
+
+::-moz-selection {
+    color: #fff;
+    background: #2bd3c6;
+    cursor: pointer;
+}
+
+::selection {
+    color: #fff;
+    background: #2bd3c6;
+    cursor: pointer;
+}
+
+:host {
+    display: block;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+html body {
+    margin: 0;
+    font-family: "IBM Plex Sans", 'Montserrat', 'Poppins', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    font-size: 16px;
+    background: #F7F8FA;
+    color: #333333;
+}
+
+p {
+    margin: 0;
+}
+
+a,
+a:not([href]):not([class]) {
+    text-decoration: none !important;
+    color: #333333;
+    -webkit-transition: 0.3s ease;
+    -o-transition: 0.3s ease;
+    transition: 0.3s ease;
+}
+
+a:hover,
+a:focus {
+    color: #5b9d8c;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-weight: 500;
+    line-height: inherit;
+    color: #212529;
+    font-style: normal;
+}
+
+h1 {
+    font-size: 28px;
+}
+
+h2 {
+    font-size: 26px;
+}
+
+h3 {
+    font-size: 24px;
+}
+
+h4 {
+    font-size: 22px;
+}
+
+h5 {
+    font-size: 20px;
+}
+
+h6 {
+    font-size: 18px;
+}
+
+img {
+    width: 100%;
+    max-width: 100%;
+    vertical-align: baseline;
+}
+
+
+input,
+select,
+textarea,
+input.form-control,
+select.form-select,
+select.form-control,
+textarea.form-control,
+.form-control {
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background-color: #f9f9f9;
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 0.375rem 0.75rem;
+    line-height: 20px;
+    max-height: 74px;
+    background-image: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+input.form-control:focus,
+select.form-select:focus,
+textarea.form-control:focus,
+select.form-control:focus,
+.form-control:focus {
+    border: 1px solid var(--primary);
+    -webkit-box-shadow: none;
+    box-shadow: none;
+    background-color: #fbfbfb;
+}
+
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
+    display: none !important;
+}
+
+button {
+    border: 0px solid;
+    color: #ffffff;
+    padding: 10px 20px;
+    line-height: 20px;
+    font-weight: inherit;
+    font-size: 16px;
+    text-transform: capitalize;
+    cursor: pointer;
+    background-color: var(--primary);
+}

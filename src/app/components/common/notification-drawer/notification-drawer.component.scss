@@ -1,0 +1,25 @@
+.notification {
+    border: 1px solid #009490;
+    border-radius: 8px;
+    color: var(--head-text-color);
+};
+
+.serverity {
+    display: inline-block;
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: #ffffff;
+}
+
+.low {
+    background-color: var(--low-severity-color);
+}
+
+.medium {
+    background-color: var(--medium-severity-color);
+}
+
+.high {
+    background-color: var(--high-severity-color);
+}

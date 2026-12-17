@@ -1,0 +1,116 @@
+import { Action, Selector, State, StateContext } from "@ngxs/store";
+import { ANALYTICSSTATEMODEL } from "../state.model";
+import { inject, Injectable } from "@angular/core";
+import { AnalyticsService } from "../../services/analytics-service/analytics.service";
+import { DEMOGRAPHICS, DWELL, ENTRYEXIT, FOOTFALL, OCCUPANCY } from "../../config/types";
+import { LoadDemographics, LoadDwell, LoadEntryExit, LoadFootfall, LoadOccupancy } from "../actions/analytics.action";
+import { catchError, tap } from "rxjs/operators";
+import { EMPTY } from "rxjs";
+
+@State<ANALYTICSSTATEMODEL>({
+    name: 'analytics',
+    defaults: {
+        footfall: null,
+        occupancy: null,
+        dwell: null,
+        demographics: null,
+        entryExit: null,
+    },
+})
+@Injectable()
+export class AnalyticsState {
+    private analyticsService = inject(AnalyticsService);
+
+    @Selector()
+    static footfall(state: ANALYTICSSTATEMODEL): FOOTFALL | null {
+        return state.footfall;
+    };
+
+    @Selector()
+    static occupancy(state: ANALYTICSSTATEMODEL): OCCUPANCY | null {
+        return state.occupancy;
+    };
+
+    @Selector()
+    static dwell(state: ANALYTICSSTATEMODEL): DWELL | null {
+        return state.dwell;
+    };
+
+    @Selector()
+    static demographics(state: ANALYTICSSTATEMODEL): DEMOGRAPHICS | null {
+        return state.demographics;
+    };
+
+    @Selector()
+    static entryExit(state: ANALYTICSSTATEMODEL): ENTRYEXIT | null {
+        return state.entryExit;
+    };
+
+
+    @Action(LoadFootfall)
+    loadFootFall(ctx: StateContext<ANALYTICSSTATEMODEL>, action: LoadFootfall) {
+        return this.analyticsService.getFootfall(action.payload).pipe(
+            tap((footfall: any) => {
+                ctx.patchState({ footfall });
+            }),
+            catchError((err) => {
+                console.error(err);
+                return EMPTY;
+            })
+        );
+    };
+
+    @Action(LoadEntryExit)
+    loadEntryExit(ctx: StateContext<ANALYTICSSTATEMODEL>, action: LoadEntryExit) {
+        return this.analyticsService.getEntryExit(action.payload).pipe(
+            tap((entryExit: any) => {
+                ctx.patchState({ entryExit })
+            }),
+            catchError((err) => {
+                console.error(err);
+                return EMPTY;
+            })
+        );
+    };
+
+    @Action(LoadOccupancy)
+    loadOccupancy(ctx: StateContext<ANALYTICSSTATEMODEL>, action: LoadOccupancy) {
+        return this.analyticsService.getOccupancy(action.payload).pipe(
+            tap((occupancy: any) => {
+                ctx.patchState({ occupancy })
+            }),
+            catchError((err) => {
+                console.error(err);
+                return EMPTY;
+            })
+        );
+    };
+
+    @Action(LoadDwell)
+    loadDwell(ctx: StateContext<ANALYTICSSTATEMODEL>, action: LoadDwell) {
+        return this.analyticsService.getDwell(action.payload).pipe(
+            tap((dwell: any) => {
+                ctx.patchState({ dwell })
+            }),
+            catchError((err) => {
+                console.error(err);
+                return EMPTY;
+            })
+        );
+    };
+
+    @Action(LoadDemographics)
+    loadDemographics(ctx: StateContext<ANALYTICSSTATEMODEL>, action: LoadDemographics) {
+        return this.analyticsService.getDemographics(action.payload).pipe(
+            tap((demographics: any) => {
+                console.log(demographics)
+                ctx.patchState({ demographics })
+            }),
+            catchError((err) => {
+                console.error(err);
+                return EMPTY;
+            })
+        );
+    };
+
+}

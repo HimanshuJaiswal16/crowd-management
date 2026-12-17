@@ -1,0 +1,124 @@
+.login-wrapper {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    padding: 24px 16px;
+    background-image: url('/images/login/loginBackground.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    position: relative;
+}
+
+.login-wrapper:before {
+    content: '';
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    left: 0;
+    top: 0;
+    background: #00000066;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.login-content {
+    width: 100%;
+    margin: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-around;
+    gap: 32px;
+    z-index: 1;
+}
+
+.welcome {
+    margin: 0;
+    max-width: 420px;
+    color: #fff;
+    font-size: clamp(22px, 3vw, 32px);
+}
+
+.login-card {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    font-size: 18px;
+    background: radial-gradient(130.14% 50% at 50% 50%, #0A5D5C 0%, #282829 100%);
+    padding-block: 22px;
+    color: #ffffff;
+
+    img {
+        max-width: 28px;
+    }
+}
+
+.field {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+#email,
+.password-box {
+    border: 1px solid #0D0D0D1A;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+#email:focus,
+.password-box:has(#password:focus) {
+    border: 1px solid #0D0D0D1A !important;
+}
+
+:host ::ng-deep .field {
+    input {
+        width: 100%;
+        font: inherit;
+        background-color: #ffffff;
+
+        &:focus {
+            outline: 0;
+            border: 0;
+        }
+    }
+
+    p-password {
+        display: block;
+        width: 100%;
+
+        input {
+            padding-right: 40px;
+        }
+    }
+}
+
+.form-error {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #fdecec;
+    color: #a31b1b;
+    font-size: 14px;
+}
+
+.validation-error {
+    color: #a31b1b;
+    font-size: 14px;
+}
+
+button.toggle {
+    background: none;
+    color: #141B34;
+}
