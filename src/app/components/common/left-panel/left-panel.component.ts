@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { Route, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-left-panel',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TooltipModule],
   templateUrl: './left-panel.component.html',
   styleUrl: './left-panel.component.scss'
 })
@@ -16,8 +17,13 @@ export class LeftPanelComponent {
     route.children?.filter(child => child.path !== '') ?? []
   );
 
+  @HostListener('window:resize')
+  onResize() {
+    this.isCollapsed = window.innerWidth < 768;
+  }
+
   onLogOut() {
     localStorage.clear();
-    this.router.navigate(['/login'], {replaceUrl: true})
+    this.router.navigate(['/login'], { replaceUrl: true })
   }
 }

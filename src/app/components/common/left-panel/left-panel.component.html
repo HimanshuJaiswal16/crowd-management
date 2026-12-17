@@ -7,8 +7,10 @@
             kloudspot
         </div>
 
-        <button type="button" class="collapsible-button relative flex justify-center items-center ml-auto size-8 shrink-0 cursor-pointer rounded-md" (click)="isCollapsed = !isCollapsed"
-            [attr.aria-label]="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" [attr.aria-expanded]="!isCollapsed">
+        <button type="button"
+            class="collapsible-button relative flex justify-center items-center ml-auto size-8 shrink-0 cursor-pointer rounded-md"
+            (click)="isCollapsed = !isCollapsed" [attr.aria-label]="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+            [attr.aria-expanded]="!isCollapsed">
             @if(isCollapsed) {
             <img src="/logo.png" alt="" class="logo-icon absolute inset-1 size-6 object-contain">
             }@else {
@@ -22,7 +24,9 @@
             @for (item of routes; track item.path) {
             <li>
                 <a [routerLink]="['/', item.path]" routerLinkActive="active bg-white/15 text-white" class="flex h-10 items-center gap-3 overflow-hidden whitespace-nowrap rounded-md px-4 text-sm
-                    relative" [attr.title]="isCollapsed ? (item.data?.['name'] || item.path) : null">
+                    relative" [attr.title]="isCollapsed ? (item.data?.['name'] || item.path) : null"
+                    [pTooltip]="item.data?.['name'] || item.path" [tooltipDisabled]="!isCollapsed"
+                    tooltipPosition="right">
                     <i class="pi w-4 shrink-0 text-base text-white" [class]="item.data?.['icon']"></i>
                     <span class="label truncate text-white">
                         {{ item.data?.['name'] || item.path }}
@@ -35,8 +39,10 @@
 
         <div class="logout mt-auto">
             <a (click)="onLogOut()" class="flex h-10 items-center gap-3 overflow-hidden whitespace-nowrap rounded-md px-4 text-sm
-                    relative cursor-pointer">
-                <i class="pi pi-power-off w-4 shrink-0 text-base text-white" ></i>
+                    relative cursor-pointer"
+                    pTooltip="Log out" [tooltipDisabled]="!isCollapsed"
+                    tooltipPosition="right">
+                <i class="pi pi-power-off w-4 shrink-0 text-base text-white"></i>
                 <span class="label truncate text-white">
                     LogOut
                 </span>

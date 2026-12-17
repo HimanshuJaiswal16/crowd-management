@@ -172,3 +172,8 @@ button {
     cursor: pointer;
     background-color: var(--primary);
 }
+
+.p-select-option.p-select-option-selected.p-focus {
+    background: var(--primary) !important;
+    color: #ffffff !important
+}
